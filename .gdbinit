@@ -129,7 +129,9 @@ end
 python
 import sys, os
 
-dotfiles_path = os.getenv("DOTFILES")
+# DOTFILES is only set under zsh; fall back to the dotfiles checkout for
+# bash and IDE-launched gdb.
+dotfiles_path = os.getenv("DOTFILES") or os.path.expanduser("~/.dotfiles")
 if dotfiles_path:
   print("Adding pretty printers...")
 
