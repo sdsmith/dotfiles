@@ -1,0 +1,9 @@
+[include]
+    path = {{ .chezmoi.sourceDir }}/git/base.gitconfig
+    path = {{ .chezmoi.sourceDir }}/git/personal.gitconfig
+
+# core.excludesfile must be an absolute path: ~/.gitconfig is a chezmoi-managed
+# file, not a symlink into the repo, so relative paths and ~ expansion from the
+# repo's perspective no longer work.
+[core]
+    excludesfile = {{ .chezmoi.homeDir }}/.gitignore

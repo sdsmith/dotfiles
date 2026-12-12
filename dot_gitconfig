@@ -1,3 +1,0 @@
-[include]
-    path = ./git/base.gitconfig
-    path = ./git/personal.gitconfig
