@@ -129,9 +129,11 @@ end
 python
 import sys, os
 
-# DOTFILES is only set under zsh; fall back to the dotfiles checkout for
-# bash and IDE-launched gdb.
-dotfiles_path = os.getenv("DOTFILES") or os.path.expanduser("~/.dotfiles")
+# DOTFILES is only set under zsh; fall back to the dotfiles checkout (the
+# chezmoi source directory) for bash and IDE-launched gdb. The fallback is
+# rendered from template data, so it is correct even on machines where the
+# checkout is not at the historical ~/.dotfiles location.
+dotfiles_path = os.getenv("DOTFILES") or "{{ .chezmoi.sourceDir }}"
 if dotfiles_path:
   print("Adding pretty printers...")
 
