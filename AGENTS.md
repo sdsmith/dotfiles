@@ -5,10 +5,9 @@
 This repo has no build. The verification suite is:
 
 ```sh
-bash -n dot_bashrc
-zsh -n .zshrc
-# once the tree is chezmoi-converted (task 07+):
+bash -n dot_bashrc.tmpl
+zsh -n executable_dot_zshrc.tmpl
 chezmoi diff
 ```
 
-Run after any change to shell rc files, gdb init, or the chezmoi source tree.
+Run after any change to shell rc templates, gdb init, or the chezmoi source tree.
