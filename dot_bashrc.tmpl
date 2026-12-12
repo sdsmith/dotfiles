@@ -4,33 +4,6 @@ export PATH="$HOME/bin:$HOME/.local/bin:$HOME/.homebrew/bin:$DOTFILES/bash:$DOTF
 # TODO: this was used but I want to move to using ".local/bin" instead of /usr/local/. Will break some configs, but move them as needed.
 #    was: "/usr/local/homebrew/bin:$PATH"
 
-function is_running_cygwin()
-{
-    if uname -a | grep -qE "(CYGWIN|cygwin|Cygwin)" &> /dev/null ; then
-	return 0
-    else
-	return 1
-    fi
-}
-
-function is_running_windows_subsystem_linux()
-{
-    if grep -qE "(Microsoft|WSL)" /proc/version &> /dev/null ; then
-        return 0
-    else
-        return 1
-    fi
-}
-
-function is_running_macos()
-{
-    if "`uname -s`" == "Darwin"; then
-        return 0
-    else
-        return 1
-    fi
-}
-
 ## Increase bash history limit
 #export HISTSIZE=-1
 #export HISTFILESIZE=-1
