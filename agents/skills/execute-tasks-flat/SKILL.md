@@ -74,7 +74,7 @@ For each ready task, in order:
    - Minor and procedural deviations never gate — record them in the checkpoint line and keep going.
 9. **Follow-ups**: for each follow-up noted in the gate signal, create `<task folder>/follow-ups/<slug>.md` from the follow-up template below and commit it. Never execute them. A follow-up that materially affects remaining tasks (contradicts the plan or changes something later tasks build on) stops the run and asks the user.
 10. **Failure / relaunch handling:** if a stage reports `stopped` or red `TESTS`, re-launch the **same** stage with a corrective prompt that quotes the reported reason — the stage re-reads files, not a transcript, so nothing is lost. Cap of **one relaunch** per stage: two consecutive `stopped` on the same stage is the **failure gate** — stop, present the failure (task, the reports, repo state) to the user, and ask how to proceed.
-11. **Checkpoint**: one short line to the user — task number, commit short hash, deviations (none / recorded / gated+approved), follow-ups added (count). Update the todo list. Continue.
+11. **Checkpoint**: one short line to the user — task number, commit short hash, deviations (none / recorded / gated+approved), follow-ups added (count). Update the todo list. **When launching the next task, state how many executable tasks remain** (count of `<NN>-<slug>.md` files left in the task folder, done/ excluded) — the count only, not a list of names. Continue.
 
 ## Stage brief templates
 

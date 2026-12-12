@@ -59,7 +59,7 @@ For each ready task, in order:
    - **Minor and procedural deviations never gate.** Implementation order (TDD sequencing included), naming and formatting choices inside the task's scope, a design choice the task left open, verification done operationally rather than as a committed test, and cosmetic leftovers the agent deliberately did not churn: record them in the checkpoint line and the final report, and keep going. Do not present them for approval, and do not stretch the major category — the test is scope and downstream impact, not unfamiliarity.
 8. **Follow-ups**: for each noted follow-up item, create `<task folder>/follow-ups/<slug>.md` from the template below and commit it. Mention them in the checkpoint. Never execute them. If a follow-up materially affects remaining tasks (contradicts the plan or changes something later tasks build on), stop and ask before continuing.
 9. **Failure gate**: if the task is incomplete (not moved to `done/`, no commit, tests red, or the subagent explicitly gave up): stop, present the failure (task, the agent's report, repo state), and ask how to proceed.
-10. **Checkpoint**: one short line to the user — task number, commit short hash, deviations (none / recorded / gated+approved), follow-ups added (count). Update the todo list. Continue.
+10. **Checkpoint**: one short line to the user — task number, commit short hash, deviations (none / recorded / gated+approved), follow-ups added (count). Update the todo list. **When launching the next task, state how many executable tasks remain** (count of `<NN>-<slug>.md` files left in the task folder, done/ excluded) — the count only, not a list of names. Continue.
 
 ### Final check
 
