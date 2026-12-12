@@ -554,7 +554,7 @@ if command -v fzf >/dev/null 2>&1; then
           mkdir -p "${GDB_CACHE_PATH}"
           export DEBUGINFOD_CACHE_PATH="${GDB_CACHE_PATH}"
        elif is_os_raspbian; then
-          _fzf_setup_raspian
+          _fzf_setup_raspbian
        elif is_os_fedora; then
           _fzf_setup_fedora
           _samba_helper_fedora
