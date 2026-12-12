@@ -101,8 +101,10 @@ export LS_COLORS=$LS_COLORS:'di=0;94:'
 # fi
 
 alias tml='tmux list-session'
-alias tmk='tmux kill-session -t $*'
-alias tma='tmux attach -t $*'
+# Functions instead of aliases, so arguments are forwarded at call time
+# (in an alias, $* expands when the alias is defined, dropping all arguments)
+tmk() { tmux kill-session -t "$@"; }
+tma() { tmux attach -t "$@"; }
 
 ## tmux control mode (best used with iterm2)
 # create
@@ -184,7 +186,7 @@ function p4c()
         p4 changes -u stewarts -m $MAX_NUM_DISPLAY -s $*
     fi
 }
-alias p4o="p4 opened $*"
+p4o() { p4 opened "$@"; }
 
 function fix_terminal()
 {
@@ -290,6 +292,6 @@ function clang++_include_dirs() {
 # Debug info on demand service "debuginfod"
 # ref: https://documentation.ubuntu.com/server/explanation/debugging/about-debuginfod/index.html
 export DEBUGINFOD_URLS="https://debuginfod.ubuntu.com"
-local GDB_CACHE_PATH="$HOME/.cache/gdbcache"
+GDB_CACHE_PATH="$HOME/.cache/gdbcache"
 mkdir -p "${GDB_CACHE_PATH}"
 export DEBUGINFOD_CACHE_PATH="${GDB_CACHE_PATH}"
