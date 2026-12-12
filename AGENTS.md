@@ -5,7 +5,7 @@
 This repo has no build. The verification suite is:
 
 ```sh
-bash -n .bashrc
+bash -n dot_bashrc
 zsh -n .zshrc
 # once the tree is chezmoi-converted (task 07+):
 chezmoi diff
