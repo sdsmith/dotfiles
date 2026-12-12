@@ -4,11 +4,10 @@
 git clone <repo_link> ~/.dotfiles
 ```
 
-The old hand-rolled install scripts (`install.sh`, `zsh_install.sh`,
-`install.bat`) have been removed as part of the chezmoi migration; the
-chezmoi-based install instructions will land with that migration (see
-`chezmoi-migration.md`). The `wsl/` scripts remain available as manual
-helpers for Windows/WSL.
+The old hand-rolled install scripts have been removed as part of the
+chezmoi migration; the chezmoi-based install instructions will land
+with that migration (see `chezmoi-migration.md`). The `wsl/` scripts
+remain available as manual helpers for Windows/WSL.
 
 The output will warn you if you are missing anything that is needed as part of setup. Add what is missing yourself (how will depend on the OS and distro) and then re-run the script until it's happy :).
 

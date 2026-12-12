@@ -500,7 +500,7 @@ fi
 # FZF
 function _fzf_setup_cygwin() {
     # Check that packages exist
-    # TODO(sdsmith): this should go into install.sh
+    # TODO(sdsmith): this should go into the chezmoi install pipeline
     if [[ $(cygwin_pkg_installed fzf-zsh) && $(cygwin_pkg_installed fzf-zsh-completion) ]]; then
         echo "ERROR: install the cygwin packages: fzf-zsh fzf-zsh-completion"
     else
