@@ -99,3 +99,40 @@ FOLLOW-UPS: none (task 13 implements the install hooks, already tracked).
 
 Test command + result: `chezmoi diff` exit 0 (see above); rc syntax checks
 pass; `git status --short` shows exactly the 5 staged renames at commit time.
+
+**Fix stage** (2026-12-12)
+
+Review finding (MAJOR): against a **fresh** state db (isolated sandbox with
+fresh sourceDir/dest), two of the five relocated files — the iterm2 plist
+and the Windows Terminal `settings.json` — were still chezmoi targets at
+their new `os/<os>/` paths: `chezmoi list` listed them and a sandbox
+`chezmoi apply` created `$DEST/os/…` copies of both. The other three are
+skipped only incidentally by chezmoi's dot-component rule; `os/` itself is
+not treated specially. The Implement-stage "substance-identical diff"
+claim therefore holds **only against this machine's (stale) state db** —
+against a fresh state db, both the old and the new layout create unwanted
+`$HOME/os/…` targets.
+
+Fix: added `.chezmoiignore` at the repo root containing exactly `os`
+(commit to follow), which removes the entire `os/` tree from chezmoi's
+target set. The pattern is a bare relative path (no leading `/`, which
+chezmoi rejects); only the top-level `os/` tree is affected, and the files
+remain tracked and intact in the working tree (the ignore is a chezmoi-only
+concern).
+
+Post-fix verification (acceptance criteria 3/4 read against the fresh-state
+scenario, which is the effective criterion):
+- `chezmoi list | grep -c '^os/'` → `0`
+- `chezmoi diff` → exit 0, `chezmoi diff | grep -c '^diff --git a/os/'` → `0`
+- Fresh-state sandbox: `chezmoi -S` (config sourceDir = this repo)
+  `chezmoi -D /tmp/fixchk/dest apply` (isolated XDG config/cache); the run
+  aborts on an unrelated pre-existing executable target (`bash/remote`) but
+  `[ ! -e /tmp/fixchk/dest/os ]` — **nothing under `$DEST/os/` was created**.
+- All five files still present in the working tree, byte-identical to
+  commit 85402d6 (verified per file with `git diff 85402d6 -- <path>`).
+
+Downstream note: task 11's `chezmoi diff` / `apply -n` review must contain
+zero `os/` entries (no iterm2 plist hunk, no Windows Terminal settings hunk);
+if it does, this fix did not land.
+
+FOLLOW-UPS: none.
