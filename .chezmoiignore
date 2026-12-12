@@ -1,1 +1,5 @@
 os
+^\.emacs\.d/elpa
+^\.emacs\.d/eln-cache
+^\.emacs\.d/artifacts
+scripts/local-bin
