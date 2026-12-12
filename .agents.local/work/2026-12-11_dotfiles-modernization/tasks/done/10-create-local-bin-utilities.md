@@ -106,3 +106,16 @@ for the zshrc PATH line was off by one before this commit — the line was
 **Commit.** `f02dcca` — "Move PATH utilities to create_local/bin targets;
 tidy rc PATH entries" (13 files: 11 renames + 2 rc templates).
 
+**Correction (2026-12-12, post-implementation).** `run_remote` is NOT a valid
+`create_local/bin/` chezmoi target in this installed chezmoi build (v2.75.0):
+the `run_` basename prefix collides with chezmoi's `run`-script prefix, so
+chezmoi treats the source as an executable run-script rather than a managed
+file — `chezmoi list` showed a phantom `create_local/bin/remote` target and a
+scratch `chezmoi apply` *executed* `run_remote` instead of installing it. The
+other 10 utilities are unaffected (no prefix collision). `run_remote` was moved
+to `scripts/local-bin/run_remote` (plain tracked, 100755, content unchanged,
+invocable by the same user-facing name) with a `.chezmoiignore` entry
+`scripts/local-bin`; installation to `~/.local/bin/run_remote` is now done by
+task 13's OS hooks (create-if-absent, no clobber), consistent with the `os/`
+hook-gated pattern.
+
