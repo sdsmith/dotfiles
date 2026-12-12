@@ -1,0 +1,24 @@
+# .chezmoi.toml.tmpl — template for the ACTIVE chezmoi config.
+#
+# `chezmoi init` reads this file and writes the rendered config to the XDG
+# config location (~/.config/chezmoi/chezmoi.toml), which is the config
+# chezmoi actually loads. A plain `chezmoi.toml` at the sourceDir root is
+# NOT loaded as the active config by this chezmoi build (v2.75.0) — it is
+# flagged by `chezmoi doctor` as a suspicious entry.
+#
+# Keep this file in sync with chezmoi.toml (the root reference copy, which
+# is ignored by chezmoi — a root chezmoi.toml is not the active config in
+# this build and would otherwise install a spurious ~/chezmoi.toml).
+# This template IS the source of the active config. Hook event keys for this build:
+# hooks.apply / hooks.update (NOT postApply / postUpdate — those parse but
+# are never executed in this build).
+#
+# Fresh-machine onboarding: chezmoi init && chezmoi apply (PRD user story 2).
+
+[hooks.apply.post]
+command = "bash"
+args = ["scripts/post-update.sh"]
+
+[hooks.update.post]
+command = "bash"
+args = ["scripts/post-update.sh"]

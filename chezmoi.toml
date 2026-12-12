@@ -1,0 +1,49 @@
+# chezmoi.toml — reference copy of the active chezmoi config.
+#
+# This file documents the hook wiring for this dotfiles repo. It is listed
+# in .chezmoiignore, so it is NOT a chezmoi target (a root chezmoi.toml is
+# not loaded as the active config by this build — `chezmoi doctor` flags it
+# as a suspicious entry — and it would otherwise be wrongly installed as
+# ~/chezmoi.toml). The file that actually takes effect is generated from
+# `.chezmoi.toml.tmpl` by `chezmoi init` into the XDG config location
+# (~/.config/chezmoi/chezmoi.toml). Keep the two files in sync.
+#
+# What the active config wires: the install-time hook (scripts/post-update.sh)
+# into the chezmoi apply and update lifecycles. This replaces the deleted
+# install scripts (task 02) and supersedes the machine-local
+# ~/.config/chezmoi/chezmoi.toml that task 07 wrote as an environment
+# workaround (the generated config replaces it because `chezmoi init` writes
+# over the XDG config file when regenerating from the template).
+#
+# HOOK EVENT KEYS FOR THIS CHEZMOI BUILD (v2.75.0)
+# ------------------------------------------------
+# The active hook events are `hooks.apply` (fires after `chezmoi apply`) and
+# `hooks.update` (fires after `chezmoi update`). The keys `hooks.postApply`
+# / `hooks.postUpdate` PARSE without error but are NEVER executed in this
+# build (verified empirically: no side effects, no verbose output, no
+# errors). Do not use postApply/postUpdate here.
+#
+# FRESH-MACHINE BOOTSTRAP
+# ------------------------
+# On a fresh machine: `chezmoi init && chezmoi apply` (PRD user story 2).
+# `chezmoi init` reads `.chezmoi.toml.tmpl`, renders the active config into
+# ~/.config/chezmoi/chezmoi.toml, then `chezmoi apply` fires the hooks below,
+# which run scripts/post-update.sh (OS dispatch + run_remote install; tasks
+# 14/15 plug their steps into scripts/os/*.sh later). On an already-migrated
+# machine, the machine-local config (task 07) stays in effect until `chezmoi
+# init` regenerates it from the template; task 16 should document this.
+#
+# HOOK SCRIPT RESOLUTION
+# ----------------------
+# Hook `command`+`args` are resolved relative to the sourceDir (verified
+# empirically: they run from any cwd). Using `command = "bash"` with
+# `args = ["scripts/post-update.sh"]` does not depend on the exec bit and
+# works from any working directory.
+
+[hooks.apply.post]
+command = "bash"
+args = ["scripts/post-update.sh"]
+
+[hooks.update.post]
+command = "bash"
+args = ["scripts/post-update.sh"]
