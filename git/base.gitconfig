@@ -166,3 +166,6 @@
 
 [diff]
         tool = bc
+
+[shelley]
+	no-trailer = true
