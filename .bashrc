@@ -43,8 +43,8 @@ export TERM=xterm-256color
 
 # Default editor
 export ALTERNATE_EDITOR=""
-export EDITOR="nano"          # opens in term
-#export VISUAL="emacsclient -c -a emacs" # opens in GUI mode
+export EDITOR="emacsclient -a='' -t"    # opens in term
+export VISUAL="emacsclient -c -a emacs" # opens in GUI mode
 
 # Set terminal prompt
 # \d - current date
