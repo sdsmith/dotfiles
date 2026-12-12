@@ -199,15 +199,6 @@ function vsdevenv()
     done <<< "$envvars"
 }
 
-function is_platform_cygwin()
-{
-    if uname -a | grep -qE "(CYGWIN|cygwin|Cygwin)" &> /dev/null ; then
-        return 0
-    else
-        return 1
-    fi
-}
-
 function get_linux_distro()
 {
     # Most major distros are moving toward using /etc/os-release
@@ -241,6 +232,10 @@ function is_os_fedora()
     fi
 }
 
+{{- if eq .chezmoi.os "windows" }}
+# Cygwin/WSL-only helpers: `cygcheck` and `wslpath`/`explorer.exe` only exist on
+# Windows, so they are gated by a template condition instead of runtime
+# detection (chezmoi v2.75.0 exposes .chezmoi.os).
 function cygwin_pkg_installed()
 {
     if [ $# -ne 1 ]; then
@@ -253,31 +248,6 @@ function cygwin_pkg_installed()
 
     local pkg_name=$1
     if [[ -n $(cygcheck -c -d "${pkg_name}" | cut -d$'\n' -f 3) ]]; then
-        return 0
-    else
-        return 1
-    fi
-}
-
-function is_platform_wsl()
-{
-    if grep -qE "(Microsoft|WSL)" /proc/version &> /dev/null ; then
-        return 0
-    else
-        return 1
-    fi
-}
-
-function is_platform_wsl_v1() {
-    # ref: https://askubuntu.com/questions/1177729/wsl-am-i-running-version-1-or-version-2
-    local KERNEL_VER
-    KERNEL_VER=$(uname -r)
-    local MAJOR_VER
-    MAJOR_VER=$(echo "$KERNEL_VER" | cut -d. -f1)
-    local MINOR_VER
-    MINOR_VER=$(echo "$KERNEL_VER" | cut -d. -f2)
-
-    if (( "$MAJOR_VER" <= 4 )) && (( "$MINOR_VER" < 19 )) ; then
         return 0
     else
         return 1
@@ -302,14 +272,10 @@ function is_platform_wsl_v1() {
 function o()
 {
     local FILEPATH=$1
-    # Opens a file
-    if is_platform_wsl ; then
-        explorer.exe "$(wslpath -aw "${FILEPATH}")"
-    else
-        echo "Unsupported terminal/OS combo"
-        return 1
-    fi
+    # Opens a file in Explorer (WSL-only tool, hence the template guard above)
+    explorer.exe "$(wslpath -aw "${FILEPATH}")"
 }
+{{- end }}
 
 # Set personal aliases, overriding those provided by oh-my-zsh libs,
 # plugins, and themes. Aliases can be placed here, though oh-my-zsh
@@ -498,17 +464,6 @@ if [ -f "$HOME/.dotfiles.machine/.zshrc" ]; then
 fi
 
 # FZF
-function _fzf_setup_cygwin() {
-    # Check that packages exist
-    # TODO(sdsmith): this should go into the chezmoi install pipeline
-    if [[ $(cygwin_pkg_installed fzf-zsh) && $(cygwin_pkg_installed fzf-zsh-completion) ]]; then
-        echo "ERROR: install the cygwin packages: fzf-zsh fzf-zsh-completion"
-    else
-        source /etc/profile.d/fzf.zsh
-        source /etc/profile.d/fzf-completion.zsh
-    fi
-}
-
 function _fzf_setup_ubuntu() {
     # NOTE(sdsmith): The ~/.fzf.zsh is used for installing manually. The
     # /usr/share sources are for integration with the ubuntu package.
@@ -542,10 +497,9 @@ if command -v fzf >/dev/null 2>&1; then
         # At least 0.48, use new method
         source <(fzf --zsh)
     else
-        # less than 0.48. Use old method
-       if is_platform_cygwin; then
-          _fzf_setup_cygwin
-       elif is_os_ubuntu; then
+        # less than 0.48. Use old method (distro detection is runtime-specific,
+        # so it stays in shell rather than a template/OS-prefixed target)
+       if is_os_ubuntu; then
           _fzf_setup_ubuntu
           # Debug info on demand service "debuginfod"
           # ref: https://documentation.ubuntu.com/server/explanation/debugging/about-debuginfod/index.html
