@@ -128,3 +128,43 @@ Fixed point: `18610a6`.
   `~/.oh-my-zsh`, `custom/plugins/{zsh-syntax-highlighting,zsh-completions,powerlevel10k,mercurial}`, `custom/themes/zeta.zsh-theme`, `.tmux/plugins/{tpm,tmux-sensible,tmux-resurrect,tmux-continuum}`; exit 0. Mercurial/zeta symlinks resolve into the repo's `oh-my-zsh-custom/`. Second run: every step "skip existing" / "all tmux plugins already installed", tree snapshot diff empty (no-op confirmed).
 - `bash scripts/post-update.sh /tmp/t14home2` (AC entry point, clean temp home): exit 0, all nine expected paths present; re-run exit 0, all skips.
 - Verified in temp homes only; live-machine p10k verification deferred to task 11.
+
+### Fix (task 14)
+
+Fix commit: `423bedc`.
+
+**Rework (user-approved — ADR 0001).** The user rejected the implement
+stage's deviation that seeded `<INSTALL_ROOT>/.config/git/config` with an
+https `insteadOf` rewrite, and approved ADR 0001 instead: SSH access is a
+non-blocking pre-condition for the tmux plugin step.
+
+- `scripts/os/lib.sh` `install_tpm`: deleted the git-config seeding block
+  (no git URL-rewrite config may ever be written by the hook). Kept the
+  existing guards in order (tpm create-if-absent → `.tmux.conf` seeding →
+  "all plugin dirs present → skip"); only when a plugin is actually missing
+  does it now probe GitHub SSH with
+  `ssh -o BatchMode=yes -o ConnectTimeout=10 -T git@github.com`.
+- Probe fails → skip **only** the tmux plugin step with a loud message
+  naming both fixes (forward an ssh-agent holding a GitHub key — sandbox
+  posture — or generate/register a machine key — fresh-machine posture),
+  then re-run `chezmoi apply`. The probe is `if ! ssh ...` guarded so
+  `set -e` does not abort; the rest of the hook proceeds and exits 0.
+  The step is create-if-absent, so the next apply/update self-heals.
+- Probe passes → tpm `bin/install_plugins` runs as before (HOME override
+  unchanged; `.tmux.conf` seeding at the install root unchanged).
+- Comments in `install_tpm` updated to reflect the ADR.
+
+**Test command + result.**
+
+- AGENTS.md suite: `bash -n dot_bashrc.tmpl && zsh -n executable_dot_zshrc.tmpl && chezmoi diff` — pass.
+- `shellcheck scripts/post-update.sh scripts/os/*.sh` — clean.
+- Probe-fail simulation (fake failing `ssh` on PATH, clean temp home
+  `/tmp/t14fix`): hook exits 0, tmux plugin step skipped with the ADR
+  message, everything else installed (oh-my-zsh, 3 community plugins,
+  custom symlinks, tpm), and **no** `.config/git/config` written (the old
+  seeding block is gone — confirmed by directory listing).
+- Self-heal re-run (fake `ssh` that passes the probe and serves local bare
+  repos for tpm's `github:org/repo` clones): tmux plugins installed,
+  tree diff shows only the three plugin dirs added — nothing else touched.
+- Idempotency: third run (probe passing) — every step "skip existing" /
+  "all tmux plugins already installed", tree snapshot diff empty.

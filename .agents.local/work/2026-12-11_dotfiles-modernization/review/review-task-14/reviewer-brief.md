@@ -23,16 +23,34 @@ per-plugin-dir guard. `executable_dot_zshrc.tmpl` now points `ZSH` at
 - The oh-my-zsh installer only honors HOME (no dest argument), hence the
   `HOME="$INSTALL_ROOT"` prefix — this is why the installer is correct only
   when INSTALL_ROOT is the effective home.
-- `install_tpm` seeds `<INSTALL_ROOT>/.config/git/config` with an https
-  `insteadOf` rewrite because tpm clones via ssh-style `github:org/repo.git`
-  URLs and `https://git::@github.com/<org>/...` fallbacks; it also seeds
-  `<INSTALL_ROOT>/.tmux.conf` from the repo's `dot_tmux.conf` because the hook
-  can run before chezmoi targets land.
+- `install_tpm` seeds `<INSTALL_ROOT>/.tmux.conf` from the repo's
+  `dot_tmux.conf` because the hook may run before chezmoi targets land. It
+  never writes any git config (the earlier `~/.config/git/config` seeding was
+  removed per ADR 0001, see below).
 - `dot_tmux.conf` had pre-existing `tmux/plugins` typos fixed (tpm cannot
   resolve those URLs); the seeded conf therefore carries the fixed URLs.
 - Failed clones must abort loudly (set -euo pipefail); no `|| true` swallowing.
+  The one exception: the GitHub SSH probe in `install_tpm` (ADR 0001).
 - The vendored `oh-my-zsh/` tree was already deleted during task 11 prep
   (0 tracked files), so "git rm -r oh-my-zsh" was a no-op in this task.
+- ADR 0001 (recorded in `.agents.local/adr/`): SSH access is a non-blocking
+  pre-condition for the tmux plugin step. `install_tpm` probes GitHub SSH
+  only when a plugin is actually missing; on probe failure it skips only
+  that step (loud message naming both fixes: forward an ssh-agent, or
+  register a machine key), the hook still exits 0, and the create-if-absent
+  step self-heals on the next `chezmoi apply`/`update`. The implement stage's
+  `~/.config/git/config` insteadOf seeding was rejected by the user and
+  removed in the fix commit (`423bedc`) — review that state.
+
+## Fix-stage verification (post-rework)
+
+- AGENTS.md suite + shellcheck: pass (post-fix).
+- Probe-fail simulation (fake failing `ssh` on PATH, clean temp home):
+  hook exits 0, only the tmux plugin step is skipped, no `.config/git/config`
+  created, everything else installed.
+- Self-heal re-run (probe passing, tpm clones served locally): tmux plugins
+  installed, tree diff shows only the three plugin dirs added.
+- Idempotency re-run: all steps "skip existing", tree diff empty.
 
 ## Facts already verified
 
