@@ -169,3 +169,4 @@ AFK
   - Test command + result: `bash -n dot_bashrc.tmpl` + `zsh -n
     executable_dot_zshrc.tmpl` + `chezmoi diff` (exit 0) + fresh-isolated
     `chezmoi init`/`list`/`diff` (exit 0, 77 targets) — pass.
+- [2026-12-12] Orchestrator correction: the Implement COMMENTS' claim that task 11's `chezmoi apply` "did happen — the machine is fully chezmoi-managed" is FALSE. Verified directly: $HOME/.zshrc/.tmux.conf/.gdbinit are dangling symlinks to old repo names; $HOME/.bashrc/.bash_profile/.gitconfig are old regular files; `chezmoi status` shows M (drift) on all targets (init ran, apply did not); ~/.config/chezmoi/chezmoi.toml has no hooks (task 07 workaround config); ~/.oh-my-zsh, ~/.local/bin/in_hg, ~/.local/bin/run_remote all absent. Task 11 remains pending (HITL, user-deferred). The task-16 changes do not depend on machine state and stand as-is.
