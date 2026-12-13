@@ -1,5 +1,9 @@
 BUILD ?= debug
-CC ?= clang
+CC = clang
+# NOTE: in_hg.c requires clang (it #errors on non-clang compilers, see its
+# compiler guard). An exported CC still overrides this default (make's
+# environment-variable precedence), e.g. CC=clang-18 when clang is only on
+# PATH under another name.
 
 CFLAGS.debug := -g
 CPPFLAGS.debug := -DDEBUG
