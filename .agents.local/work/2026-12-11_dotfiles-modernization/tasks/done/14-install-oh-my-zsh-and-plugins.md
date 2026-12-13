@@ -168,3 +168,4 @@ non-blocking pre-condition for the tmux plugin step.
   tree diff shows only the three plugin dirs added — nothing else touched.
 - Idempotency: third run (probe passing) — every step "skip existing" /
   "all tmux plugins already installed", tree snapshot diff empty.
+- [2026-12-12] User approved: (1) dot_tmux.conf @plugin typo fix (tmux/plugins → tmux-plugins); (2) .tmux.conf seeding at the install root (no-op on the real machine; needed for temp-home runs); (3) fake-ssh + local-repo transport verification (GitHub port 22 closed from this environment).
