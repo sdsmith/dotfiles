@@ -124,6 +124,17 @@ install_oh_my_zsh_custom() {
 # missing (the hook may run before chezmoi targets land), then install the
 # tmux.conf @plugin set via tpm's install_plugins — a no-op when every
 # expected plugin dir already exists (task 14).
+#
+# tpm clones plugins via ssh-style "github:org/repo.git" URLs, so this step
+# needs GitHub SSH access. Per ADR 0001 that access is a non-blocking
+# pre-condition: when a plugin is missing, probe
+# `ssh -o BatchMode=yes -o ConnectTimeout=10 -T git@github.com`; on failure
+# skip ONLY this step (loud message naming both fixes: forward an ssh-agent
+# with a GitHub key, or register a machine key with GitHub) and leave the
+# rest of the install untouched. The hook never writes any git config (no
+# URL-rewrite seeding). Because the step is create-if-absent, a later
+# `chezmoi apply`/`update` re-runs the hook and completes the tmux step
+# alone once access exists — the normal chezmoi lifecycle self-heals.
 install_tpm() {
     local plugins_dir="${INSTALL_ROOT}/.tmux/plugins"
     local tpm_dir="${plugins_dir}/tpm"
@@ -151,14 +162,19 @@ install_tpm() {
         echo "install_tpm: all tmux plugins already installed, skipping"
         return 0
     fi
-    # tpm reads $HOME/.tmux.conf, hence the HOME override. tpm clones via
-    # ssh-style "github:org/repo.git" URLs, so seed the per-user git config
-    # under the overridden HOME with an https rewrite (no-op if already set).
-    local home_git="${INSTALL_ROOT}/.config/git/config"
-    if [ ! -f "$home_git" ] || ! grep -q "url\.https://github.com/" -- "$home_git"; then
-        mkdir -p -- "$(dirname -- "$home_git")"
-        printf '[url "https://github.com/"]\n\tinsteadOf = github:\n\tinsteadOf = https://git::@github.com/\n' > "$home_git"
+    # GitHub SSH is a non-blocking pre-condition for this step (ADR 0001):
+    # probe before cloning, and skip only the tmux plugin step if the probe
+    # fails. The guard keeps set -e from aborting the whole hook; the rest of
+    # the install proceeds and the hook still succeeds.
+    if ! ssh -o BatchMode=yes -o ConnectTimeout=10 -T git@github.com >/dev/null 2>&1; then
+        echo "install_tpm: GitHub SSH probe failed — skipping tmux plugin install (ADR 0001)" >&2
+        echo "  tpm needs ssh access to github.com (its @plugin entries clone via github:org/repo.git)." >&2
+        echo "  Fix by (a) forwarding an ssh-agent holding a GitHub key (sandbox posture), or" >&2
+        echo "  (b) generating a machine key and registering it with GitHub (fresh-machine posture)," >&2
+        echo "  then re-running chezmoi apply — this step is create-if-absent and will complete then." >&2
+        return 0
     fi
+    # tpm reads $HOME/.tmux.conf, hence the HOME override.
     HOME="$INSTALL_ROOT" bash "$tpm_dir/bin/install_plugins"
     echo "install_tpm: installed tmux plugins from ${conf}"
 }
