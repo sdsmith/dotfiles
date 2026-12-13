@@ -4,3 +4,9 @@ chezmoi.toml
 ^\.emacs\.d/eln-cache
 ^\.emacs\.d/artifacts
 scripts/local-bin
+
+# Repo tooling and docs: tracked in git, but NEVER chezmoi targets —
+# they are not user dotfiles and must not be applied to $HOME.
+agents
+.agents.local
+*.local.md

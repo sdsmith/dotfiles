@@ -1,3 +1,31 @@
+# Global gitignore (chezmoi target dot_gitignore -> ~/.gitignore).
+#
+# Applied to EVERY repo on the machine via core.excludesfile in
+# dot_gitconfig — keep this file generic: no repo-specific paths.
+# Repo-specific rules belong in the repo's own .gitignore.
+#
+# Decision (dotfiles task 16): the blanket .agents.local/ and *.local.md
+# rules are KEPT even though some repos deliberately track files under
+# them (the dotfiles repo tracks .agents.local/adr/, .agents.local/work/,
+# .agents.local/grill-session/ and CONTEXT.local.md). Ignore rules never
+# affect already-tracked files — they only act on untracked cruft, which
+# is exactly what should stay out of git status. Consequence: adding a
+# NEW file under a blanket-ignored path in such a repo needs
+# `git add -f`. Recorded in the dotfiles repo's task-16 COMMENTS (no ADR;
+# the decision is workflow-policy, not a design trade-off worth one).
+
+# Editor / OS cruft (generic to every repo)
+*.swp
+*.elc
+*~
+*.pyc
+.DS_Store
+
+# Emacs auto-save / lockfile forms
+\#*#
+.\#*
+
+# Tool caches and agent tooling
 .cquery_cached_index
 .projectile
 .claude/

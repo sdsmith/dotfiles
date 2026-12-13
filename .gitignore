@@ -1,22 +1,23 @@
-*.swp
-*.elc
-*~
-*.pyc
-/install_cache
-/.vnc/*
+# Repo-local gitignore for the dotfiles source repo.
+#
+# Split rule: this file holds ONLY rules specific to this repo's layout.
+# Generic rules (editor/OS cruft that could occur in any repo) live in
+# dot_gitignore — a chezmoi target rendered to ~/.gitignore and applied
+# to every repo on the machine via core.excludesfile in dot_gitconfig.
+# Before adding a rule here, ask: would this rule make sense in an
+# unrelated repo? If yes, it belongs in dot_gitignore.
+
+# .vnc is a chezmoi target (dot_vnc); ignore the unmanaged tree, keep the
+# managed config.d/Xvnc.
+/\.vnc/*
 !/.vnc/config.d
-/.vnc/config.d/*
+/\.vnc/config.d/*
 !/.vnc/config.d/Xvnc
-\#*#
-/oh-my-zsh
-/zsh-completions
-/zsh-syntax-highlighting
+
+# utils/in_hg is the build artifact of utils/Makefile (built at install
+# time by scripts/os/build-utils.sh, not by any git operation).
 /utils/in_hg
+
+# utils/benchmark is a build tree produced by the parked one-shot
+# utils/install_google_benchmark.sh.
 /utils/benchmark
-.DS_Store
-/.emacs.d/*
-!/.emacs.d/*.el
-!/.emacs.d/themes/
-/.emacs.d.old/*
-!/.emacs.d.old/myconfig
-.\#*

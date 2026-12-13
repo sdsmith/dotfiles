@@ -1,0 +1,14 @@
+# Git attributes for the dotfiles repo.
+#
+# Default: normalize to LF in the index and on checkout. Windows-targeted
+# scripts keep CRLF on checkout (PowerShell/Windows batch expect it);
+# their git blobs stay LF-normalized — adding eol=crlf does not rewrite
+# history, existing clones get CRLF on their next checkout.
+* text=auto eol=lf
+
+# Bundled font archives (not text)
+*.tar.gz binary
+
+# Windows / WSL helpers
+*.ps1 text eol=crlf
+*.bat text eol=crlf
