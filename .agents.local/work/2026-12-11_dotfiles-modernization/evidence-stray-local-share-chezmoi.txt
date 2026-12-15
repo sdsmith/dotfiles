@@ -1,0 +1,16 @@
+### Stray ~/.local/share/chezmoi — evidence recorded 2026-12-15 (before removal)
+created: 2026-12-14 20:38:42.810718100 -0500 /home/agent/.local/share/chezmoi
+  /home/agent/.local/share/chezmoi
+  /home/agent/.local/share/chezmoi/.git
+  .git/config:
+    [core]
+    	repositoryformatversion = 0
+    	filemode = true
+    	bare = false
+    	logallrefupdates = true
+  commits: none (git log: 'branch main has no commits yet' — actually empty, uncommitted)
+  origin: none (git remote -v empty)
+  conclusion: created by the user's bare 'chezmoi init' run in the repo root
+  (chezmoi init with no repo arg and no existing source dir inits a NEW git
+  repo in the default source dir ~/.local/share/chezmoi, then renders
+  .chezmoi.toml.tmpl from the CWD into the XDG config).

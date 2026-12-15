@@ -70,3 +70,12 @@ zsh -n executable_dot_zshrc.tmpl # OK
 chezmoi diff                    # OK (warning: config file template has changed — pre-existing, task 11 regenerates the machine config)
 ```
 All green. Suite green before and after (no repo file changes).
+
+- [2026-12-15] Follow-up (source-dir investigation): on this machine,
+  `chezmoi init` (bare) was run in the repo root and left an empty git repo
+  at `~/.local/share/chezmoi` (evidence recorded in
+  `work/.../evidence-stray-local-share-chezmoi.txt`). Harmless while the
+  pinned config says `sourceDir = /home/agent/.dotfiles`, but remove it
+  (after user OK) so a future config mistake cannot silently repoint chezmoi.
+  The stray state file `~/.cache/chezmoi/chezmoistate.boltdb` (empty, created
+  by `chezmoi init`) is likewise removable.

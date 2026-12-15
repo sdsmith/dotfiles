@@ -164,3 +164,17 @@ Test command + result:
 - Follow-ups: task 16 must document fresh-machine bootstrap (`chezmoi init && chezmoi apply`) and that hooks activate by regenerating the config from `.chezmoi.toml.tmpl`; tasks 14/15 plug steps into `scripts/os/*.sh`; optional cosmetic `chezmoi doctor` warning about the ignored root reference `chezmoi.toml`.
 
 - [2026-12-12] User approved: (1) hook keys `hooks.apply`/`hooks.update` instead of `postApply`/`postUpdate` (build does not execute the latter); (2) active config generated from `.chezmoi.toml.tmpl` via `chezmoi init` into XDG config (superseding task 07's machine-local config), root `chezmoi.toml` kept as ignored reference. Task 16 must document the fresh-machine bootstrap.
+
+- [2026-12-15] Investigation correction (source-dir resolution handoff): the
+  "fresh machine" story verified in this task's isolated tests was incomplete.
+  (1) This chezmoi build does NOT read `sourceDir` from the state DB or
+  `CHEZMOISOURCEDIR` env var; resolution is flag (-S) > config `sourceDir` >
+  default `~/.local/share/chezmoi`. (2) A bare `chezmoi init` (no repo arg, no
+  existing source dir) creates a NEW empty git repo at the default source dir
+  and renders `.chezmoi.toml.tmpl` from the CWD — it does NOT adopt the CWD as
+  the source dir. The working onboarding command is `chezmoi -S <clone> init`.
+  (3) The template's `sourceDir` key must sit ABOVE the first `[hooks...]`
+  header — TOML nests later key=value lines under the last section, which is
+  exactly the bug that broke the live machine config on 2026-12-14.
+  Fixed in `.chezmoi.toml.tmpl` (now `sourceDir = "{{ .chezmoi.sourceDir }}"`,
+  top-of-file) and README. See handoff-source-dir.md.
