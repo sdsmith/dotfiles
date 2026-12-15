@@ -18,3 +18,12 @@ git
 scripts
 utils
 wsl
+
+# Source-dir-only content: read by the hook or by dotfile templates that
+# reference $HOME/.dotfiles (the repo itself), but never applied to $HOME.
+bash
+oh-my-zsh-custom
+AGENTS.md
+README.md
+audit-report.md
+chezmoi-migration.md
