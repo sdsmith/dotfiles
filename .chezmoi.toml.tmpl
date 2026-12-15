@@ -13,7 +13,20 @@
 # hooks.apply / hooks.update (NOT postApply / postUpdate — those parse but
 # are never executed in this build).
 #
-# Fresh-machine onboarding: chezmoi init && chezmoi apply (PRD user story 2).
+# TOML gotcha: key=value lines after a [section] header belong to that
+# section, so sourceDir must sit above the first [hooks...] header.
+#
+# sourceDir must be pinned here because a bare `chezmoi init` (no repo arg,
+# no existing source dir) creates a NEW empty git repo at the DEFAULT source
+# dir (~/.local/share/chezmoi) and renders this template from the CWD —
+# leaving later commands pointed at that empty dir. Onboarding therefore uses
+# `chezmoi -S <clone dir> init`, which keeps the source dir at the clone and
+# makes {{ .chezmoi.sourceDir }} below render to exactly that clone.
+#
+# Fresh-machine onboarding: git clone into ~/.dotfiles, then
+# `chezmoi -S ~/.dotfiles init` && `chezmoi apply` (PRD user story 2).
+
+sourceDir = "{{ .chezmoi.sourceDir }}"
 
 [hooks.apply.post]
 command = "bash"

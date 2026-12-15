@@ -8,13 +8,21 @@ dotfile is a managed target, and `chezmoi` is the only install path.
 ```sh
 git clone <repo_link> ~/.dotfiles
 cd ~/.dotfiles
-chezmoi init
+chezmoi -S ~/.dotfiles init
 chezmoi apply
 ```
 
-- `chezmoi init` renders the active config from `.chezmoi.toml.tmpl`
-  (written to `~/.config/chezmoi/chezmoi.toml`). The root `chezmoi.toml`
-  in the repo is only a reference copy.
+- `chezmoi -S ~/.dotfiles init` renders the active config from
+  `.chezmoi.toml.tmpl` (written to `~/.config/chezmoi/chezmoi.toml`) and
+  pins `sourceDir` to the clone. The root `chezmoi.toml` in the repo is
+  only a reference copy.
+- **`-S ~/.dotfiles` is required.** A bare `chezmoi init` does NOT adopt the
+  directory you are in: with no existing source dir it creates a NEW empty
+  git repo at the default source dir (`~/.local/share/chezmoi`) and renders
+  `.chezmoi.toml.tmpl` from your CWD into the config — leaving every later
+  `chezmoi` command pointed at that empty repo. Verified against this
+  chezmoi build (v2.75.0); the `-S` flag is the fix, which is why the
+  rendered config pins `sourceDir` explicitly.
 - `chezmoi apply` materializes every target in `$HOME` and then runs the
   `apply` hook — `scripts/post-update.sh` — which does the install-time
   work: OS-specific trees, the `run_remote` helper, oh-my-zsh + zsh
