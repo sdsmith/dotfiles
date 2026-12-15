@@ -10,3 +10,11 @@ scripts/local-bin
 agents
 .agents.local
 *.local.md
+
+# Build/tooling and OS provisioning: run from the sourceDir by the
+# post-update hook, never applied to $HOME (PRD: repo tooling stays in-repo).
+fonts
+git
+scripts
+utils
+wsl
