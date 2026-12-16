@@ -1,8 +1,8 @@
 os
 chezmoi.toml
-^\.emacs\.d/elpa
-^\.emacs\.d/eln-cache
-^\.emacs\.d/artifacts
+^dot_emacs.d/elpa
+^dot_emacs.d/eln-cache
+^dot_emacs.d/artifacts
 scripts/local-bin
 
 # Repo tooling and docs: tracked in git, but NEVER chezmoi targets —
