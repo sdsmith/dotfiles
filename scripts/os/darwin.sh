@@ -88,7 +88,7 @@ install_oh_my_zsh
 #    $ZSH_CUSTOM when present.
 install_zsh_custom_plugin zsh-syntax-highlighting https://github.com/zsh-users/zsh-syntax-highlighting
 install_zsh_custom_plugin zsh-completions https://github.com/zsh-users/zsh-completions
-install_zsh_custom_plugin powerlevel10k https://github.com/romkatv/powerlevel10k
+install_zsh_custom_theme powerlevel10k https://github.com/romkatv/powerlevel10k
 
 # 3. Custom plugins/themes -> $ZSH_CUSTOM (symlinks into the repo, folding in
 #    the old oh-my-zsh-custom/install.sh).

@@ -83,6 +83,24 @@ install_zsh_custom_plugin() {
     echo "install_zsh_custom_plugin: installed ${dst}"
 }
 
+# install_zsh_custom_theme <name> <url> — clone a theme into
+# <INSTALL_ROOT>/.oh-my-zsh/custom/themes/<name>, create-if-absent (task 14).
+# powerlevel10k is used as ZSH_THEME="powerlevel10k/powerlevel10k", which
+# oh-my-zsh resolves under custom/themes — not custom/plugins — hence the
+# separate step (upstream p10k README layout). No re-pull.
+install_zsh_custom_theme() {
+    local name="$1"
+    local url="$2"
+    local dst="${INSTALL_ROOT}/.oh-my-zsh/custom/themes/${name}"
+    if [ -d "$dst" ]; then
+        echo "install_zsh_custom_theme: skip existing ${dst}"
+        return 0
+    fi
+    mkdir -p -- "$(dirname -- "$dst")"
+    git clone --depth 1 "$url" "$dst"
+    echo "install_zsh_custom_theme: installed ${dst}"
+}
+
 # install_oh_my_zsh_custom_symlink <rel> — symlink
 # <REPO_ROOT>/oh-my-zsh-custom/<rel> into <INSTALL_ROOT>/.oh-my-zsh/custom/<rel>,
 # create-if-absent (folds in the old oh-my-zsh-custom/install.sh, task 14).
