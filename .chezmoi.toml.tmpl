@@ -30,8 +30,8 @@ sourceDir = "{{ .chezmoi.sourceDir }}"
 
 [hooks.apply.post]
 command = "bash"
-args = ["scripts/post-update.sh"]
+args = ["{{ .chezmoi.sourceDir }}/scripts/post-update.sh"]
 
 [hooks.update.post]
 command = "bash"
-args = ["scripts/post-update.sh"]
+args = ["{{ .chezmoi.sourceDir }}/scripts/post-update.sh"]
